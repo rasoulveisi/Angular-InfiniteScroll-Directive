@@ -7,6 +7,7 @@ export class infinitScrollDirective {
   @Input() threshold:number = 85;
   @Output() scrollEndReached = new EventEmitter<boolean>();
   previousValues = { scrollTop: 0, scrollHeight: 0 };
+  private hasTriggered = false;
 
   @HostListener("scroll", ["$event"])
   onScroll(event: Event) {
@@ -16,20 +17,35 @@ export class infinitScrollDirective {
     const clientHeight = element.clientHeight;
 
     const maxScrollDistance = scrollHeight - clientHeight;
+
+    if (maxScrollDistance <= 0) {
+      this.previousValues = { scrollTop, scrollHeight };
+      this.hasTriggered = false;
+      return;
+    }
+
     const scrollPercentage = (scrollTop / maxScrollDistance) * 100;
+    const isHeightReduced = this.previousValues.scrollHeight > scrollHeight;
+    const isHeightIncreased = scrollHeight > this.previousValues.scrollHeight;
 
     const isScrollDown = scrollTop > this.previousValues.scrollTop;
-    this.previousValues.scrollTop = scrollTop;
 
-    const isHeightChanged = this.previousValues.scrollHeight < scrollHeight;
-
-    if (this.previousValues.scrollHeight > scrollHeight) {
-      this.previousValues.scrollHeight = 0;
+    if (isHeightReduced || !isScrollDown) {
+      this.hasTriggered = false;
     }
-    
-    if (isScrollDown && isHeightChanged && scrollPercentage >= this.threshold) {
-      this.previousValues.scrollHeight = scrollHeight;
+
+    if (isHeightIncreased) {
+      this.hasTriggered = false;
+    }
+
+    if (isScrollDown && !this.hasTriggered && scrollPercentage >= this.threshold) {
+      this.hasTriggered = true;
       this.scrollEndReached.emit(true);
     }
+
+    this.previousValues = {
+      scrollTop,
+      scrollHeight,
+    };
   }
 }
