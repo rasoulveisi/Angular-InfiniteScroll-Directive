@@ -1,15 +1,15 @@
-import { Directive, EventEmitter, HostListener, Input, Output } from "@angular/core";
+import { Directive, input, output } from "@angular/core";
 
 @Directive({
-  selector: "[infinitScroll]",
+  selector: "[infiniteScroll]",
+  host: { '(scroll)': 'onScroll($event)' },
 })
-export class infinitScrollDirective {
-  @Input() threshold:number = 85;
-  @Output() scrollEndReached = new EventEmitter<boolean>();
+export class InfiniteScrollDirective {
+  readonly threshold = input(85);
+  readonly scrollEndReached = output<boolean>();
   previousValues = { scrollTop: 0, scrollHeight: 0 };
   private hasTriggered = false;
 
-  @HostListener("scroll", ["$event"])
   onScroll(event: Event) {
     const element = event.target as HTMLElement;
     const scrollTop = element.scrollTop;
@@ -38,7 +38,7 @@ export class infinitScrollDirective {
       this.hasTriggered = false;
     }
 
-    if (isScrollDown && !this.hasTriggered && scrollPercentage >= this.threshold) {
+    if (isScrollDown && !this.hasTriggered && scrollPercentage >= this.threshold()) {
       this.hasTriggered = true;
       this.scrollEndReached.emit(true);
     }

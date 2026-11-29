@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Small Angular demo that uses a custom directive to emit `scrollEndReached` when the user scrolls near the bottom of a container.
+Small Angular 22 demo with standalone components, signals and built-in control flow. It uses a custom directive to emit `scrollEndReached` when the user scrolls near the bottom of a container.
 
 The project includes two screens:
 
@@ -11,7 +11,7 @@ The project includes two screens:
 
 ## Features
 
-- Reusable attribute directive: `[infinitScroll]`.
+- Reusable attribute directive: `[infiniteScroll]`.
 - Configurable `threshold` input (percentage of scroll distance).
 - No false positives when:
   - the list cannot scroll (container height is enough for content),
@@ -34,7 +34,7 @@ Open `http://localhost:4200/`.
 
 ```html
 <div
-  infinitScroll
+  infiniteScroll
   [threshold]="85"
   (scrollEndReached)="loadMore()"
   class="table-container"
@@ -42,17 +42,24 @@ Open `http://localhost:4200/`.
 ```
 
 ```ts
+import { Component, signal } from '@angular/core';
+import { InfiniteScrollDirective } from './infinite-scroll.directive';
+
+@Component({
+  imports: [InfiniteScrollDirective],
+  templateUrl: './list.component.html'
+})
 export class ListComponent {
-  loading = false;
-  endReached = false;
+  loading = signal(false);
+  endReached = signal(false);
 
   loadMore() {
-    if (this.loading || this.endReached) return;
+    if (this.loading() || this.endReached()) return;
 
-    this.loading = true;
+    this.loading.set(true);
     // call API page++
     // on success: append items
-    // on failure: show retry UI and keep loading=false
+    // on failure: show retry UI and call loading.set(false)
     // the user can retry by scrolling near bottom again after an upward movement
   }
 }
@@ -60,10 +67,10 @@ export class ListComponent {
 
 If a page request fails and content height does not grow, the next retry can still happen when the user scrolls down again after moving up, as long as the consumer keeps request overlap blocked with a `loading` guard.
 
-## Test commands
+## Test commands (Vitest)
 
 ```bash
-npm test -- --watch=false --browsers=ChromeHeadless --include src/app/shared/directive/infinite-scroll.directive.spec.ts
+npm test -- --watch=false --include src/app/shared/directive/infinite-scroll.directive.spec.ts
 ```
 
 ## Known limits
