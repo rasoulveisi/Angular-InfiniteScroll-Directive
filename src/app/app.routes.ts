@@ -1,9 +1,8 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { RickAndMortyComponent } from './rick-and-morty/rick-and-morty.component';
 import { GithubComponent } from './home/github.component';
 
-const routes: Routes = [
+export const routes: Routes = [
 
   { path: '', redirectTo: 'github', pathMatch: 'full' },
   {
@@ -16,8 +15,3 @@ const routes: Routes = [
   },
 ];
 
-@NgModule({
-  imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
-})
-export class AppRoutingModule { }

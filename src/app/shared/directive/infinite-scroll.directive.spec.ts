@@ -1,8 +1,20 @@
-import { infinitScrollDirective } from './infinite-scroll.directive';
+import type { Mock } from 'vitest';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { InfiniteScrollDirective } from './infinite-scroll.directive';
 
-describe('infinitScrollDirective', () => {
-  let directive: infinitScrollDirective;
-  let onScrollReachedSpy: jasmine.Spy;
+@Component({
+  imports: [InfiniteScrollDirective],
+  template: '<div infiniteScroll [threshold]="threshold"></div>'
+})
+class TestHostComponent {
+  threshold = 50;
+}
+
+describe('InfiniteScrollDirective', () => {
+  let directive: InfiniteScrollDirective;
+  let onScrollReachedSpy: Mock<(value: boolean) => void>;
 
   const createScrollEvent = (scrollTop: number, scrollHeight: number, clientHeight: number): Event => {
     return {
@@ -15,10 +27,11 @@ describe('infinitScrollDirective', () => {
   };
 
   beforeEach(() => {
-    directive = new infinitScrollDirective();
-    onScrollReachedSpy = jasmine.createSpy();
+    const fixture = TestBed.createComponent(TestHostComponent);
+    fixture.detectChanges();
+    directive = fixture.debugElement.query(By.directive(InfiniteScrollDirective)).injector.get(InfiniteScrollDirective);
+    onScrollReachedSpy = vi.fn<(value: boolean) => void>();
     directive.scrollEndReached.subscribe(onScrollReachedSpy);
-    directive.threshold = 50;
   });
 
   it('should emit when scroll passes threshold going downward', () => {

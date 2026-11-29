@@ -1,12 +1,16 @@
 <button id="dropdown" class="button" (click)="toggleDropdown()">
   <div class="dropdown">
     <label>
-      <span class="label">{{selectedLabel}}</span>
-      <img ngif src="assets/icons/chevron-down-outline.svg" class="icon">
+      <span class="label">{{selectedLabel()}}</span>
+      <img src="assets/icons/chevron-down-outline.svg" class="icon">
     </label>
 
-    <div *ngIf="isDropdownOpen" class="modal">
-      <span *ngFor="let item of list" (click)="onSelectItem(item)">{{item.name}}</span>
-    </div>
+    @if (isDropdownOpen()) {
+      <div class="modal">
+        @for (item of list(); track item.id) {
+          <span (click)="onSelectItem(item)">{{item.name}}</span>
+        }
+      </div>
+    }
   </div>
 </button>
